@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cropper — Imagens do Cardápio</title>
+  <style>
+    body{font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin:0; padding:16px; background:#faf7f9; color:#321;}
+    h1{margin:0 0 6px}
+    .hint{opacity:.8; margin-bottom:12px}
+    .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+    .toolbar input[type=file]{border:1px solid #e6bccc; padding:8px; border-radius:10px; background:#fff}
+    .toolbar select, .toolbar input[type=text]{padding:8px; border:1px solid #e6bccc; border-radius:10px}
+    .btn{padding:8px 12px; border:1px solid #e6bccc; border-radius:10px; background:#fff; cursor:pointer}
+    .btn.primary{background:#e88aa7; color:#fff; border-color:#e88aa7}
+    .stage{position:relative; overflow:auto; background:#fff; border:1px dashed #e6bccc; border-radius:12px; padding:8px}
+    canvas{max-width:100%; height:auto; display:block}
+    .rect{position:absolute; border:2px solid #e88aa7; background:rgba(232,138,167,.08); border-radius:8px; cursor:move}
+    .download{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+    .footer{margin-top:16px; font-size:12px; opacity:.8}
+    .namebox{display:flex; gap:6px; align-items:center; margin-top:6px}
+  </style>
+</head>
+<body>
+  <h1>Cortar imagens do cardápio</h1>
+  <div class="hint">1) Carregue o print do Canva. 2) Arraste/desenhe retângulos sobre cada produto. 3) Salve cada corte nomeando exatamente como no site (ex.: <code>mini_cachorro_quente.jpg</code>).</div>
+  <div class="toolbar">
+    <input type="file" id="file" accept="image/*">
+    <button class="btn" id="addRect">Adicionar recorte</button>
+    <button class="btn" id="clearRects">Limpar recortes</button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+  </div>
+  <div class="download" id="download"></div>
+
+  <div class="footer">
+    Dica: use os nomes listados em <b>manifest.json</b> para que tudo funcione sem mexer no código.
+  </div>
+
+<script>
+const file = document.getElementById('file');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const stage = document.getElementById('stage');
+const addRect = document.getElementById('addRect');
+const clearRects = document.getElementById('clearRects');
+const dl = document.getElementById('download');
+
+let img = new Image();
+let rects = [];
+let dragging = null;
+let offsetX=0, offsetY=0;
+
+file.addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  img = new Image();
+  img.onload = ()=>{
+    cv.width = img.width;
+    cv.height = img.height;
+    ctx.drawImage(img, 0, 0);
+    rects = [];
+    renderRects();
+  };
+  img.src = url;
+});
+
+function renderCanvas(){
+  if(!img.src) return;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(img, 0, 0);
+  rects.forEach(r=>{
+    ctx.strokeStyle = '#e88aa7';
+    ctx.fillStyle = 'rgba(232,138,167,.08)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+  });
+}
+
+function renderRects(){
+  renderCanvas();
+  // HTML overlays
+  stage.querySelectorAll('.rect').forEach(el=>el.remove());
+  rects.forEach((r,idx)=>{
+    const el = document.createElement('div');
+    el.className='rect';
+    el.style.left = r.x + 'px';
+    el.style.top = r.y + 'px';
+    el.style.width = r.w + 'px';
+    el.style.height = r.h + 'px';
+    el.onmousedown = (ev)=>{
+      dragging = idx;
+      offsetX = ev.offsetX;
+      offsetY = ev.offsetY;
+    };
+    stage.appendChild(el);
+  });
+  // Downloads
+  dl.innerHTML='';
+  rects.forEach((r,idx)=>{
+    const c = document.createElement('canvas');
+    c.width = r.w; c.height = r.h;
+    const cctx = c.getContext('2d');
+    cctx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    const url = c.toDataURL('image/jpeg', .92);
+    const wrap = document.createElement('div');
+    wrap.style.border='1px dashed #e6bccc'; wrap.style.padding='8px'; wrap.style.borderRadius='10px';
+    wrap.style.background='#fff';
+    const nameBox = document.createElement('div');
+    nameBox.className='namebox';
+    const input = document.createElement('input');
+    input.type='text'; input.placeholder='nome_arquivo.jpg'; input.style.flex='1';
+    const a = document.createElement('a');
+    a.textContent='Baixar'; a.href=url; a.download='imagem.jpg';
+    a.className='btn primary';
+    a.onclick = ()=>{ if(input.value) a.download = input.value; };
+    nameBox.append(input, a);
+    wrap.append(c, nameBox);
+    dl.append(wrap);
+  });
+}
+
+addRect.addEventListener('click', ()=>{
+  rects.push({x:20, y:20, w:200, h:160});
+  renderRects();
+});
+
+clearRects.addEventListener('click', ()=>{
+  rects=[]; renderRects();
+});
+
+window.addEventListener('mousemove', ev=>{
+  if(dragging===null) return;
+  const r = rects[dragging];
+  const rect = stage.getBoundingClientRect();
+  r.x = ev.clientX - rect.left - offsetX;
+  r.y = ev.clientY - rect.top - offsetY + stage.scrollTop;
+  renderRects();
+});
+window.addEventListener('mouseup', ()=> dragging=null);
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quitutes da Bruna — Doces e salgados com carinho</title>
+  <meta name="description" content="Doces e salgados feitos com muito carinho. Faça seu pedido e finalize no WhatsApp.">
+  <meta property="og:title" content="Quitutes da Bruna">
+  <meta property="og:description" content="Doces e salgados feitos com muito carinho.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="logo.png" alt="Quitutes da Bruna" class="logo">
+        <div class="brand-text">
+          <h1>Quitutes da Bruna</h1>
+          <p class="city">Conselheiro Lafaiete – MG</p>
+        </div>
+      </div>
+      <nav class="header-actions">
+        <a class="ig" href="https://www.instagram.com/_quitutesdabruna" target="_blank" rel="noopener">Instagram</a>
+        <button id="btnCheckoutHeader" class="btn primary">Finalizar no WhatsApp</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h2>Doces e salgados feitos com muito carinho 💖</h2>
+      <p>Aceitamos encomendas. Escolha seus favoritos abaixo e finalize pelo WhatsApp.</p>
+      <a href="#cardapios" class="btn cta">Fazer pedido agora</a>
+    </div>
+  </section>
+
+  <main id="cardapios" class="container">
+    <div class="tabs">
+      <button data-tab="Salgados" class="tab active">Salgados</button>
+      <button data-tab="Doces" class="tab">Doces</button>
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="Buscar item…">
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div class="cart-dock">
+    <div class="dock-inner container">
+      <div class="dock-summary">
+        <span id="dockCount">0 itens</span>
+        <strong id="dockTotal">R$ 0,00</strong>
+      </div>
+      <div class="dock-actions">
+        <button id="btnOpenCart" class="btn">Ver carrinho</button>
+        <button id="btnCheckout" class="btn primary">Finalizar no WhatsApp</button>
+        <button id="btnClear" class="btn ghost">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="cartDialog" class="cart-dialog">
+    <div class="cart-header">
+      <h3>Seu carrinho</h3>
+      <button id="btnCloseCart" class="icon-btn" aria-label="Fechar">×</button>
+    </div>
+    <div id="cartList" class="cart-list"></div>
+    <div class="cart-footer">
+      <div class="totals">
+        <span>Total</span>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <div class="cart-actions">
+        <button id="btnDialogClear" class="btn ghost">Limpar carrinho</button>
+        <button id="btnDialogCheckout" class="btn primary">Finalizar no WhatsApp</button>
+      </div>
+      <p class="shipping-note">⚠️ As informações de entrega e o valor do frete serão combinados diretamente por esta conversa antes da confirmação do pedido.</p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-col">
+        <img src="logo.png" alt="Quitutes da Bruna" class="logo small">
+        <div>
+          <strong>Quitutes da Bruna</strong><br>
+          <span>Conselheiro Lafaiete – MG</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <a href="https://www.instagram.com/_quitutesdabruna" target="_blank" rel="noopener">Instagram</a><br>
+        <span>WhatsApp: +55 31 9579-3224</span>
+      </div>
+      <div class="footer-col">
+        <span>© 2025 Quitutes da Bruna — Feito com carinho 💕</span>
+      </div>
+    </div>
+    <div class="footer-credit">
+      <div class="container">
+        <span>Site feito por </span>
+        <a href="https://www.instagram.com/le__stars?igsh=dGc3OTE1M2pqNnpk" target="_blank" rel="noopener">@le__stars</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
